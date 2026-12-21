@@ -105,19 +105,19 @@ export function NoktoPrepArt() {
   return (
     <div style={{ position: "absolute", inset: 0, background: "#fbf6ef", fontFamily: "var(--sans)", padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <b style={{ color: "#7a1f3d", fontSize: 15 }}>Today</b>
-        <span style={{ fontFamily: "var(--mono)", fontSize: 10, background: "#7a1f3d", color: "#fff", padding: "3px 8px", borderRadius: 99 }}>✦ plan my day</span>
+        <b style={{ color: "#6d0e29", fontSize: 15 }}>Today</b>
+        <span style={{ fontFamily: "var(--mono)", fontSize: 10, background: "#6d0e29", color: "#fff", padding: "3px 8px", borderRadius: 99 }}>✦ plan my day</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         {tiles.map(([t, name, done]) => (
-          <div key={name} style={{ background: done ? "#7a1f3d" : "#fff", color: done ? "#fff" : "#2b1d22", border: "1.5px solid #7a1f3d", borderRadius: 10, padding: "9px 10px", minHeight: 62 }}>
+          <div key={name} style={{ background: done ? "#6d0e29" : "#fff", color: done ? "#fff" : "#2b1d22", border: "1.5px solid #6d0e29", borderRadius: 10, padding: "9px 10px", minHeight: 62 }}>
             <div style={{ fontFamily: "var(--mono)", fontSize: 10, opacity: 0.75 }}>{t}</div>
             <div style={{ fontSize: 12.5, fontWeight: 700, marginTop: 4 }}>{name}</div>
             <div style={{ fontSize: 10, marginTop: 4 }}>{done ? "✓ done" : "○ to do"}</div>
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 10, height: 6, background: "#eadfd3", borderRadius: 99 }}><div style={{ width: "50%", height: "100%", background: "#7a1f3d", borderRadius: 99 }} /></div>
+      <div style={{ marginTop: 10, height: 6, background: "#eadfd3", borderRadius: 99 }}><div style={{ width: "50%", height: "100%", background: "#6d0e29", borderRadius: 99 }} /></div>
     </div>
   );
 }
