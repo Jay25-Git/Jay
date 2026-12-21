@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { buildItems, STRINGS, TOUR, WORLD, ZONES, type Item, type ZoneId } from "./layout";
 import { ItemBody, clickTarget, type VisitorNote } from "./Items";
 import { experience, profile, projects } from "@/data/content";
@@ -27,9 +28,17 @@ const MOBILE_FOCUS: Record<ZoneId, string> = {
   skills: "skill-0", arena: "arena-leetcode", education: "edu-0", contact: "composer",
 };
 
-export default function Board() {
+export default function Board({ embedded = false }: { embedded?: boolean }) {
   const baseItems = useMemo(buildItems, []);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(!embedded);
+  const [zoomTip, setZoomTip] = useState(false);
+  const zoomTipT = useRef<number | null>(null);
+  const loc = (cx: number, cy: number): Pt => {
+    const r = shellRef.current?.getBoundingClientRect();
+    return r ? { x: cx - r.left, y: cy - r.top } : { x: cx, y: cy };
+  };
   const darkRef = useRef<HTMLDivElement>(null);
 
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -48,6 +57,9 @@ export default function Board() {
   const [hint, setHint] = useState(true);
 
   const gesture = useRef<Gesture>(null);
+  const pendingFocus = useRef(false);
+  const fullRef = useRef(full);
+  fullRef.current = full;
   const pointers = useRef(new Map<number, Pt>());
   const anim = useRef<number | null>(null);
   const longPress = useRef<number | null>(null);
@@ -117,27 +129,44 @@ export default function Board() {
 
   // ---------- mount: size, saved state, intro flight ----------
   useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    const el = shellRef.current!;
+    const onResize = () => setSize({ w: el.clientWidth, h: el.clientHeight });
     onResize();
-    window.addEventListener("resize", onResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(el);
     try {
       const p = JSON.parse(localStorage.getItem(POS_KEY) || "{}");
       const n = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
       if (p && typeof p === "object") setPos(p);
       if (Array.isArray(n)) setNotes(n);
     } catch { /* storage unavailable */ }
-    return () => window.removeEventListener("resize", onResize);
+    return () => ro.disconnect();
   }, []);
 
   useEffect(() => {
     if (ready || size.w === 0) return;
     setCam(overview());
     setReady(true);
-    const t = setTimeout(() => { if (!interacted.current) flyTo(camForZone("about"), 1600); }, 1500);
+    const t = setTimeout(() => { if (!interacted.current && !embedded) flyTo(camForZone("about"), 1600); }, 1500);
     const h = setTimeout(() => setHint(false), 9000);
     return () => { clearTimeout(t); clearTimeout(h); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
+
+  useEffect(() => {
+    if (!embedded) return;
+    document.body.style.overflow = full ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [full, embedded]);
+
+  // opened full screen from the phone cover: zoom to the intro card once the new size is known
+  useEffect(() => {
+    if (!full || !pendingFocus.current || size.w === 0) return;
+    // re-armed on every resize while opening, so it uses the final size
+    const t = setTimeout(() => { pendingFocus.current = false; flyTo(camForZone("about"), 900); }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full, size]);
 
   const savePos = (next: Record<string, Pt>) => {
     try { localStorage.setItem(POS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
@@ -172,7 +201,8 @@ export default function Board() {
     interacted.current = true;
     setHint(false);
     stopAnim();
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const P = loc(e.clientX, e.clientY);
+    pointers.current.set(e.pointerId, P);
     viewportRef.current?.setPointerCapture(e.pointerId);
     const itemId = (target.closest("[data-item]") as HTMLElement | null)?.dataset.item;
 
@@ -186,10 +216,10 @@ export default function Board() {
     const it = itemId ? byId[itemId] : undefined;
     const draggable = it && it.kind !== "coffee" && it.kind !== "scribble";
     if (draggable && e.pointerType !== "touch" && e.button === 0) {
-      gesture.current = { type: "item", pid: e.pointerId, id: it.id, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, moved: false };
+      gesture.current = { type: "item", pid: e.pointerId, id: it.id, sx: P.x, sy: P.y, ox: it.x, oy: it.y, moved: false };
       return;
     }
-    gesture.current = { type: "pan", pid: e.pointerId, sx: e.clientX, sy: e.clientY, cam: camRef.current, itemId: draggable ? it.id : undefined, moved: false };
+    gesture.current = { type: "pan", pid: e.pointerId, sx: P.x, sy: P.y, cam: camRef.current, itemId: draggable ? it.id : undefined, moved: false };
     if (draggable && e.pointerType === "touch") {
       // long-press on touch picks a note up; a normal swipe pans the board
       longPress.current = window.setTimeout(() => {
@@ -206,12 +236,13 @@ export default function Board() {
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    const P = loc(e.clientX, e.clientY);
     if (lights === false && darkRef.current) {
-      darkRef.current.style.setProperty("--mx", `${e.clientX}px`);
-      darkRef.current.style.setProperty("--my", `${e.clientY}px`);
+      darkRef.current.style.setProperty("--mx", `${P.x}px`);
+      darkRef.current.style.setProperty("--my", `${P.y}px`);
     }
     if (!pointers.current.has(e.pointerId)) return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.current.set(e.pointerId, P);
     const g = gesture.current;
     if (!g) return;
     if (g.type === "pinch") {
@@ -225,7 +256,7 @@ export default function Board() {
       return;
     }
     if (e.pointerId !== g.pid) return;
-    const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+    const dx = P.x - g.sx, dy = P.y - g.sy;
     if (g.type === "pan") {
       if (!g.moved && Math.hypot(dx, dy) > 6) {
         g.moved = true;
@@ -273,17 +304,25 @@ export default function Board() {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement).closest(".hud,.minimap")) return;
+      if (!fullRef.current && !e.ctrlKey && !e.metaKey) {
+        // embedded in the page: let the page scroll, point at Ctrl+scroll
+        setZoomTip(true);
+        if (zoomTipT.current) clearTimeout(zoomTipT.current);
+        zoomTipT.current = window.setTimeout(() => setZoomTip(false), 1400);
+        return;
+      }
       e.preventDefault();
+      const P = loc(e.clientX, e.clientY);
       interacted.current = true;
       setHint(false);
       stopAnim();
-      if (e.ctrlKey) return zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01));
+      if (e.ctrlKey || e.metaKey) return zoomAt(P.x, P.y, Math.exp(-e.deltaY * 0.01));
       const trackpad = e.deltaX !== 0 || (e.deltaMode === 0 && Math.abs(e.deltaY) < 50);
       if (trackpad) {
         const c = camRef.current;
         setCam({ ...c, x: c.x - e.deltaX, y: c.y - e.deltaY });
       } else {
-        zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016));
+        zoomAt(P.x, P.y, Math.exp(-e.deltaY * 0.0016));
       }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -295,8 +334,8 @@ export default function Board() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest("input,textarea")) return;
-      if (e.key === "Escape") { setOpen(null); setTour(null); return; }
-      if (open) return;
+      if (e.key === "Escape") { if (open) { setOpen(null); return; } setTour(null); if (embedded) setFull(false); return; }
+      if (open || !fullRef.current) return;
       const c = camRef.current;
       if (e.key === "+" || e.key === "=") zoomAt(size.w / 2, size.h / 2, 1.25);
       else if (e.key === "-" || e.key === "_") zoomAt(size.w / 2, size.h / 2, 0.8);
@@ -392,7 +431,7 @@ export default function Board() {
   const mmS = 210 / WORLD.w;
 
   return (
-    <>
+    <div ref={shellRef} className={`board-shell ${embedded ? "embedded" : ""} ${full ? "full" : ""}`}>
       <div
         ref={viewportRef}
         className="viewport"
@@ -416,18 +455,39 @@ export default function Board() {
 
       {/* HUD */}
       <nav className="hud top-left" aria-label="Board sections">
-        <button className="brand" onClick={() => flyTo(overview())} title="Zoom out to the whole board">jai.board</button>
-        {ZONES.map((z) => (
-          <button key={z.id} className={`navchip ${activeZone === z.id ? "active" : ""}`} onClick={() => goZone(z.id)}>{z.label}</button>
-        ))}
+        <button className="brand" onClick={() => flyTo(overview())} title="Zoom out to the whole board">{embedded ? "My desk" : "Jai Vishnu"}</button>
+        <div className="tabs">
+          {ZONES.map((z, i) => (
+            <button
+              key={z.id}
+              className={`tab ${activeZone === z.id ? "active" : ""}`}
+              style={{ ["--c" as string]: TAB_COLORS[i % TAB_COLORS.length], ["--r" as string]: `${i % 2 ? 1.5 : -1.5}deg` }}
+              onClick={() => goZone(z.id)}
+            >
+              {z.label}
+            </button>
+          ))}
+        </div>
       </nav>
-      <div className="hud top-right">
-        <button className="hudbtn" onClick={startTour}>▶ Tour</button>
-        <button className={`hudbtn square ${lights ? "" : "on"}`} title={lights ? "Lights off" : "Lights on"} aria-label="Toggle lights" onClick={() => setLights((l) => !l)}>{lights ? "💡" : "🔦"}</button>
-        <button className="hudbtn square" title="Tidy up (reset notes)" aria-label="Tidy up" onClick={tidy}>🧹</button>
-        <button className="hudbtn square" aria-label="Zoom out" onClick={() => zoomAt(size.w / 2, size.h / 2, 0.8)}>−</button>
+      <div className="hud top-right toolcard">
+        <button className="tool tour" onClick={startTour}><Icon d="M7 5v14l11-7z" fill />Tour</button>
+        <span className="sep" />
+        <button className={`tool ${lights ? "" : "on"}`} title={lights ? "Lights off" : "Lights on"} aria-label="Toggle lights" onClick={() => setLights((l) => !l)}>
+          <Icon d={lights ? "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" : "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"} />
+        </button>
+        <button className="tool" title="Tidy up (reset notes)" aria-label="Tidy up" onClick={tidy}><Icon d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></button>
+        <span className="sep" />
+        <button className="tool" aria-label="Zoom out" onClick={() => zoomAt(size.w / 2, size.h / 2, 0.8)}><Icon d="M5 12h14" /></button>
         <span className="zoomlabel">{Math.round(cam.z * 100)}%</span>
-        <button className="hudbtn square" aria-label="Zoom in" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.25)}>+</button>
+        <button className="tool" aria-label="Zoom in" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.25)}><Icon d="M12 5v14M5 12h14" /></button>
+        {embedded && (
+          <>
+            <span className="sep" />
+            <button className="tool" title={full ? "Exit full screen" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => setFull((f) => !f)}>
+              <Icon d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </button>
+          </>
+        )}
       </div>
 
       {ready && (
@@ -472,12 +532,29 @@ export default function Board() {
         </div>
       )}
 
+      {embedded && !full && (
+        <button className="desk-cover" onClick={() => { pendingFocus.current = true; setFull(true); setHint(true); }}>
+          <span>Tap to open my desk</span>
+        </button>
+      )}
+      {zoomTip && !full && <div className="zoomtip">Hold Ctrl and scroll to zoom, or open full screen ⤢</div>}
+
       {open && <Folder openKey={open} onClose={() => setOpen(null)} />}
-    </>
+    </div>
   );
 }
 
-function Folder({ openKey, onClose }: { openKey: string; onClose: () => void }) {
+const TAB_COLORS = ["#f6d3dc", "#fffaf3", "#e9b0c0", "#efe2d2", "#ead8c7", "#fffaf3", "#f6d3dc", "#e9b0c0"];
+
+function Icon({ d, fill }: { d: string; fill?: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke={fill ? "none" : "currentColor"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function Folder({ openKey, onClose }: { openKey: string; onClose: () => void }) {
   const [kind, id] = openKey.split(":");
   let tab = "", title = "", kicker = "", meta = "", bullets: string[] = [], stack: string[] = [], link: { href: string; label: string } | null = null;
   if (kind === "project") {
@@ -491,7 +568,7 @@ function Folder({ openKey, onClose }: { openKey: string; onClose: () => void }) 
     meta = `${j.when} · ${j.where}`;
     if (j.url) link = { href: j.url, label: `${j.url.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗` };
   }
-  return (
+  return createPortal(
     <div className="backdrop" onClick={onClose}>
       <div className="folder" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <span className="tab">{tab}</span>
@@ -508,6 +585,7 @@ function Folder({ openKey, onClose }: { openKey: string; onClose: () => void }) 
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

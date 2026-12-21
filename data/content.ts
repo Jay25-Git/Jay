@@ -26,7 +26,7 @@ export type Project = {
   stack: string[];
   repo: string;
   bullets: string[];
-  art: "leads" | "dryrun" | "paytrail";
+  art: "leads" | "dryrun" | "paytrail" | "noktoprep";
   status?: string;
 };
 
@@ -79,10 +79,29 @@ export const projects: Project[] = [
       "Money kept exact: amounts summed in paise (never floats), IST month boundaries, soft deletes with a trigger-written audit log, private files via signed URLs.",
     ],
   },
+  {
+    id: "noktoprep",
+    name: "NoktoPrep",
+    kicker: "AI daily planner",
+    blurb: "A planner for daily routines and long goals, with AI that plans your day from one sentence.",
+    stack: ["Next.js", "Supabase", "Claude API", "Vercel"],
+    repo: "https://github.com/Jay25-Git/NoktoPrep",
+    art: "noktoprep",
+    status: "building",
+    bullets: [
+      "Full-stack daily-routine planner: every routine item is a tile, and goals hold their own separate tasks.",
+      "Public sign-up and login, with every account private: no one can see another person's dashboard or tasks.",
+      "AI features: plan-my-day from a single sentence, and suggested next steps for each goal.",
+      "Styled to match the Nokto brand, with a dark mode; deployed on Vercel.",
+    ],
+  },
 ];
 
 export type Job = {
   id: string;
+  headline?: string;
+  story?: string[];
+  closer?: string;
   role: string;
   org: string;
   url?: string;
@@ -97,6 +116,9 @@ export type Job = {
 export const experience: Job[] = [
   {
     id: "studlyf",
+    headline: "I build the hackathon engine for a proof-of-work hiring platform.",
+    story: ["STUDLYF is where students prove what they can do and hiring teams come to look. I own the hackathon flow end to end: teams register, submit, get judged and walk away with a certificate anyone can verify.", "Before any of that, I cleaned house. Two demo codebases became one repo: a React frontend, a FastAPI backend, and none of the dead scripts, half-built Node server or unused deploy configs."],
+    closer: "One repo. One flow. Judged by a weighted rubric, not vibes.",
     role: "Full Stack Developer Intern",
     org: "STUDLYF",
     url: "https://studlyf.in/",
@@ -111,6 +133,9 @@ export const experience: Job[] = [
   },
   {
     id: "nokto",
+    headline: "Started an agency. Shipped paid work for real clients.",
+    story: ["Nokto is the AI and web agency I co-founded. We design and build production apps end to end: FastAPI and PostgreSQL on the back, React and Next.js in TypeScript on the front.", "We've delivered paid builds, including a school management system with parent, teacher and admin portals plus WhatsApp automation. Every build reuses one standard stack and a shared component library, so new clients get tested parts instead of fresh bugs.", "Our own AI lead engine, NoktoLeads, brought in most of our clients."],
+    closer: "Not just writing code. Finding clients, shipping, and keeping it running.",
     role: "Co-founder & Engineer",
     org: "Nokto",
     url: "https://github.com/NoktoLabs",
@@ -126,6 +151,9 @@ export const experience: Job[] = [
   },
   {
     id: "vindago",
+    headline: "Backend for an app that went live on the Play Store.",
+    story: ["At Vindago I built FastAPI services for Kakinada Matters, a city app for web and mobile with five kinds of users: admins, users, moderators, testers and businesses. I designed the role-based access that decides what each of them can see and change.", "I worked across the backend, the admin portal and the Flutter app in 25+ pull requests, set up AWS S3 for media, wired in AWS and Azure services, and helped ship it to production on Google Play."],
+    closer: "25+ PRs. Five roles. Shipped to real users.",
     role: "Backend Engineering Intern",
     org: "Vindago Innovations",
     url: "https://github.com/vindagollc",
@@ -142,6 +170,9 @@ export const experience: Job[] = [
   },
   {
     id: "aquapzone",
+    headline: "One portal that changes its whole look for two businesses.",
+    story: ["AquaPzone runs two divisions, water RO plants and solar installations. I built a single React portal for both, where a global theme switches the colours, type and content based on what the visitor came for."],
+    closer: "One codebase, two brands.",
     role: "Web Dev & Creative Design Intern",
     org: "AquaPzone Enterprises",
     when: "May – Jul 2025",
@@ -183,3 +214,41 @@ export const openSource = [
 ];
 
 export type StickyColor = "yellow" | "pink" | "blue" | "green" | "orange" | "white";
+
+// ---------- long-form site content ----------
+
+export const stats = [
+  { value: "4", label: "roles in under 2 years" },
+  { value: "25+", label: "PRs shipped at Vindago" },
+  { value: "90+", label: "tests behind NoktoLeads" },
+  { value: "125+", label: "LeetCode problems" },
+];
+
+export const about = {
+  intro: "I'm Jai — an engineer who puts AI into products people actually use.",
+  paragraphs: [
+    "I like the part of AI work that happens after the demo: the tools an agent is allowed to call, the guardrails that stop it from making things up, the eval suite that tells you whether a change made it better or worse. NoktoLeads, the agent I built for Nokto, runs a real sales funnel because of that work, not despite it.",
+    "Underneath the AI I'm a backend engineer. I've designed role-based access for apps with five kinds of users, kept money exact down to the paisa, and merged messy codebases into one that a team can work in.",
+    "I study CS at BITS Pilani and AI & ML at NIAT at the same time, intern as a full-stack developer at Studlyf, and run Nokto on the side.",
+  ],
+  punch: ["I don't stop at the model.", "I ship the whole product around it."],
+};
+
+export const skillGroups = [
+  { n: "01", title: "AI / LLM engineering", line: "Agents that are tested, not hoped for.", items: ["Tool-calling agents", "Vision LLMs (Llama 4)", "RAG · BM25 retrieval", "Agent eval suites", "Guardrails", "Gemini · Claude APIs"], close: "Evals first. Demos second." },
+  { n: "02", title: "Backend systems", line: "The part users never see and always feel.", items: ["FastAPI", "Django", "Node.js", "PostgreSQL · MySQL · SQLite", "REST API design", "Role-based access"], close: "Structured. Typed. Boring in the good way." },
+  { n: "03", title: "Frontend + mobile", line: "Interfaces that load fast and make sense.", items: ["React", "Next.js", "TypeScript", "Tailwind · Framer Motion", "Flutter", "PWAs"], close: "Web to mobile, same standard." },
+  { n: "04", title: "Tools + cloud", line: "Shipping is a skill too.", items: ["Playwright", "pytest", "Docker", "AWS S3 · Azure", "Git (rebase, conflicts)", "Vercel · Render"], close: "If it isn't tested, it isn't done." },
+];
+
+export const edge = {
+  title: "The unfair advantage",
+  items: ["Running an agency", "Finding clients", "Shipping paid work"],
+  line: "I know how to build it and how to get it in front of people.",
+};
+
+export const status = [
+  { k: "Building", v: "Dry Run + hackathons at Studlyf" },
+  { k: "Contributing", v: "Accord Project · Fellowship for Open Source" },
+  { k: "Aiming for", v: "AI/ML engineering roles · GSoC 2027" },
+];

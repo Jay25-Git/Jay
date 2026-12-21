@@ -47,7 +47,7 @@ export function buildItems(): Item[] {
   // ---------- about ----------
   items.push({ id: "hero", kind: "hero", zone: "about", x: 1800, y: 1030, w: 580, h: 420, rot: -1, pin: "tape" });
   items.push({ id: "now", kind: "sticky", zone: "about", x: 1540, y: 1050, w: 220, h: 200, rot: -5, color: "yellow", pin: "pin", ref: "now" });
-  items.push({ id: "howto", kind: "sticky", zone: "about", x: 1555, y: 1300, w: 220, h: 220, rot: 3, color: "blue", pin: "pin", pinColor: "#2f6fdb", ref: "howto" });
+  items.push({ id: "howto", kind: "sticky", zone: "about", x: 1555, y: 1300, w: 220, h: 220, rot: 3, color: "blue", pin: "pin", pinColor: "#7a1f3d", ref: "howto" });
   items.push({ id: "seeking", kind: "sticky", zone: "about", x: 2420, y: 1020, w: 230, h: 210, rot: 4, color: "pink", pin: "pin", ref: "seeking" });
   items.push({ id: "pip", kind: "receipt", zone: "about", x: 2430, y: 1270, w: 240, h: 260, rot: -3, pin: "tape" });
 
@@ -56,8 +56,8 @@ export function buildItems(): Item[] {
   const px = [2810, 3200, 3590];
   const py = [740, 790, 730];
   const pr = [-3, 2, -1.5];
-  projects.forEach((p, i) =>
-    items.push({ id: p.id, kind: "polaroid", zone: "projects", x: px[i], y: py[i], w: 340, h: 470, rot: pr[i], pin: "pin", pinColor: ["#d62839", "#2f6fdb", "#1f9d55"][i], ref: p.id })
+  projects.slice(0, 3).forEach((p, i) =>
+    items.push({ id: p.id, kind: "polaroid", zone: "projects", x: px[i], y: py[i], w: 340, h: 470, rot: pr[i], pin: "pin", pinColor: ["#7a1f3d", "#141012", "#e9b0c0"][i], ref: p.id })
   );
   items.push({ id: "proj-more", kind: "sticky", zone: "projects", x: 3300, y: 1300, w: 230, h: 170, rot: -3, color: "green", pin: "pin", ref: "more" });
   items.push({ id: "proj-ai", kind: "sticky", zone: "projects", x: 2900, y: 1280, w: 250, h: 180, rot: 2.5, color: "orange", pin: "pin", ref: "aiwhy" });
@@ -72,7 +72,7 @@ export function buildItems(): Item[] {
   // ---------- open source ----------
   items.push(L("lbl-os", "opensource", 1800, 250, "OPEN SOURCE", -1));
   openSource.forEach((o, i) =>
-    items.push({ id: `os-${i}`, kind: "gh", zone: "opensource", x: 1520 + i * 350, y: 380 + i * 25, w: 310, h: 200, rot: i ? 2 : -2, pin: "pin", pinColor: "#8957e5", ref: String(i) })
+    items.push({ id: `os-${i}`, kind: "gh", zone: "opensource", x: 1520 + i * 350, y: 380 + i * 25, w: 310, h: 200, rot: i ? 2 : -2, pin: "pin", pinColor: "#7a1f3d", ref: String(i) })
   );
   items.push({ id: "gsoc", kind: "sticky", zone: "opensource", x: 2240, y: 360, w: 230, h: 190, rot: 4, color: "green", pin: "pin", ref: "gsoc" });
 
@@ -85,7 +85,7 @@ export function buildItems(): Item[] {
   // ---------- code arena ----------
   items.push(L("lbl-arena", "arena", 3000, 1720, "CODE ARENA", 2));
   (["leetcode", "codeforces", "codechef"] as const).forEach((k, i) =>
-    items.push({ id: `arena-${k}`, kind: "arena", zone: "arena", x: 2880 + i * 230, y: 1850 + (i === 1 ? 40 : 0), w: 210, h: 200, rot: [-3, 2, -2][i], pin: "pin", pinColor: "#f59e0b", ref: k })
+    items.push({ id: `arena-${k}`, kind: "arena", zone: "arena", x: 2880 + i * 230, y: 1850 + (i === 1 ? 40 : 0), w: 210, h: 200, rot: [-3, 2, -2][i], pin: "pin", pinColor: "#7a1f3d", ref: k })
   );
 
   // ---------- education ----------

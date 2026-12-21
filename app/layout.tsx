@@ -4,7 +4,9 @@ import "@fontsource/caveat/600.css";
 import "@fontsource/permanent-marker/400.css";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
+import "./site.css";
 
 export const metadata: Metadata = {
   title: "Jai Vishnu — AI/ML Engineer",
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, themeColor: "#b8875a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, themeColor: "#7a1f3d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
