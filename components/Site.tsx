@@ -256,9 +256,9 @@ function OpenSource() {
                 <ul className="os-prs">
                   {o.merged.map((pr) => (
                     <li key={pr.url}>
-                      <a href={pr.url} target="_blank" rel="noreferrer">
-                        <span className="os-num">{pr.repo} #{pr.n}</span>
-                        <span>{pr.title}</span>
+                      <a href={pr.url} target="_blank" rel="noreferrer" title={`${pr.repo} #${pr.n}: ${pr.title}`}>
+                        <span className="os-num">#{pr.n}</span>
+                        <span className="os-t">{pr.title}</span>
                       </a>
                     </li>
                   ))}
