@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Board, { Folder } from "./Board";
 import { ProjectArt } from "./Art";
 import {
-  profile, experience, projects, stats, about, skillGroups, edge, status, openSource, education,
+  profile, experience, projects, stats, about, skillGroups, edge, status, openSource, education, mergedCount,
 } from "@/data/content";
 
 const NAV = [
@@ -243,15 +243,29 @@ function OpenSource() {
         <div>
           <p className="over light">Community</p>
           <h2 className="title" data-reveal>Open<br />source.</h2>
-          <p className="intro light" data-reveal>I contribute to Accord Project and Sugar Labs. I'm part of the Fellowship for Open Source, with Accord Project as my main org, and I'm working toward GSoC 2027.</p>
+          <p className="intro light" data-reveal>{mergedCount} pull requests merged across FOSSASIA and Accord Project, with more open at Sugar Labs. I'm part of the Fellowship for Open Source, with Accord Project as my main org, and I'm working toward GSoC 2027.</p>
         </div>
         <div className="os-cards">
           {openSource.map((o) => (
-            <a key={o.org} className="os-card" href={o.url} target="_blank" rel="noreferrer" data-reveal>
-              <span className="os-repo">{o.org.toLowerCase().replace(/ /g, "")}/{o.repo}</span>
-              <b>{o.org}</b>
-              <span className="os-link">See my pull requests ↗</span>
-            </a>
+            <div key={o.org} className="os-card" data-reveal>
+              <div className="os-top">
+                <b>{o.org}</b>
+                <span className={`os-badge ${o.merged.length ? "" : "dim"}`}>{o.merged.length ? `${o.merged.length} merged` : "PRs open"}</span>
+              </div>
+              {o.merged.length > 0 && (
+                <ul className="os-prs">
+                  {o.merged.map((pr) => (
+                    <li key={pr.url}>
+                      <a href={pr.url} target="_blank" rel="noreferrer">
+                        <span className="os-num">{pr.repo} #{pr.n}</span>
+                        <span>{pr.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <a className="os-link" href={o.url} target="_blank" rel="noreferrer">All my {o.org} PRs ↗</a>
+            </div>
           ))}
           <div className="term" data-reveal>
             <p className="term-label">My portfolio, as a Python package</p>

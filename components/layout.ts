@@ -28,7 +28,7 @@ export const ZONES: Zone[] = [
   { id: "about", label: "About", x: 1500, y: 980, w: 1200, h: 560 },
   { id: "projects", label: "Projects", x: 2780, y: 590, w: 1180, h: 920 },
   { id: "experience", label: "Experience", x: 240, y: 440, w: 900, h: 880 },
-  { id: "opensource", label: "Open source", x: 1480, y: 220, w: 1020, h: 380 },
+  { id: "opensource", label: "Open source", x: 1400, y: 220, w: 1360, h: 380 },
   { id: "skills", label: "Skills", x: 1460, y: 1700, w: 1330, h: 480 },
   { id: "arena", label: "Code arena", x: 2860, y: 1700, w: 720, h: 380 },
   { id: "education", label: "Education", x: 240, y: 1500, w: 1080, h: 460 },
@@ -70,11 +70,11 @@ export function buildItems(): Item[] {
   );
 
   // ---------- open source ----------
-  items.push(L("lbl-os", "opensource", 1800, 250, "OPEN SOURCE", -1));
+  items.push(L("lbl-os", "opensource", 1840, 250, "OPEN SOURCE", -1));
   openSource.forEach((o, i) =>
-    items.push({ id: `os-${i}`, kind: "gh", zone: "opensource", x: 1520 + i * 350, y: 380 + i * 25, w: 310, h: 200, rot: i ? 2 : -2, pin: "pin", pinColor: "#6d0e29", ref: String(i) })
+    items.push({ id: `os-${i}`, kind: "gh", zone: "opensource", x: 1420 + i * 335, y: 380 + (i % 2) * 25, w: 310, h: 200, rot: [-2, 2, -1][i], pin: "pin", pinColor: "#6d0e29", ref: String(i) })
   );
-  items.push({ id: "gsoc", kind: "sticky", zone: "opensource", x: 2240, y: 360, w: 230, h: 190, rot: 4, color: "green", pin: "pin", ref: "gsoc" });
+  items.push({ id: "gsoc", kind: "sticky", zone: "opensource", x: 2440, y: 360, w: 230, h: 190, rot: 4, color: "green", pin: "pin", ref: "gsoc" });
 
   // ---------- skills ----------
   items.push(L("lbl-skills", "skills", 1900, 1720, "SKILLS"));
@@ -116,14 +116,15 @@ export const STRINGS: [string, string][] = [
   ["noktoleads", "dryrun"],
   ["dryrun", "paytrail"],
     ["os-0", "os-1"],
-  ["os-1", "gsoc"],
+  ["os-1", "os-2"],
+  ["os-2", "gsoc"],
 ];
 
 export const TOUR: { zone: ZoneId; text: string }[] = [
   { zone: "about", text: "Hi, I'm Jai 👋 This is my board. Everything here is real work: drag notes around, open cards, make a mess." },
   { zone: "projects", text: "The good stuff. NoktoLeads is an AI agent that runs a real sales funnel. Click any polaroid for the full story." },
   { zone: "experience", text: "Four roles, one red string. Agency co-founder, two backend/full-stack internships and a design internship." },
-  { zone: "opensource", text: "I contribute to Accord Project and Sugar Labs, on the way to GSoC 2027." },
+  { zone: "opensource", text: "6 PRs merged at FOSSASIA and Accord Project, more open at Sugar Labs, on the way to GSoC 2027." },
   { zone: "skills", text: "The toolbox: LLM agents and evals up front, FastAPI + Next.js underneath." },
   { zone: "arena", text: "Competitive programming keeps the DSA sharp." },
   { zone: "education", text: "BITS for CS, NIAT for AI/ML, side by side." },

@@ -200,18 +200,38 @@ export const skills: { group: string; color: StickyColor; items: string[] }[] = 
   { group: "Languages", color: "orange", items: ["Python", "C++", "JavaScript", "TypeScript"] },
 ];
 
-export const openSource = [
+export type MergedPR = { repo: string; n: number; title: string; url: string };
+
+export const openSource: { org: string; repo: string; url: string; merged: MergedPR[] }[] = [
+  {
+    org: "FOSSASIA",
+    repo: "eventyay",
+    url: "https://github.com/pulls?q=is%3Apr+author%3AJay25-Git+org%3Afossasia",
+    merged: [
+      { repo: "eventyay", n: 8435, title: "Use the shared drag handle on the organiser forms list", url: "https://github.com/fossasia/eventyay/pull/8435" },
+      { repo: "eventyay-interpretation", n: 165, title: "Add the missing migration for the manual interpreter choice", url: "https://github.com/fossasia/eventyay-interpretation/pull/165" },
+    ],
+  },
   {
     org: "Accord Project",
-    repo: "template-playground",
-    url: "https://github.com/accordproject/template-playground/pulls?q=author%3AJay25-Git",
+    repo: "apap",
+    url: "https://github.com/pulls?q=is%3Apr+author%3AJay25-Git+org%3Aaccordproject",
+    merged: [
+      { repo: "apap", n: 504, title: "Add getStateTypes to the author metadata template fake", url: "https://github.com/accordproject/apap/pull/504" },
+      { repo: "apap", n: 469, title: "Set the LCP Link headers on agreements fetched by URI", url: "https://github.com/accordproject/apap/pull/469" },
+      { repo: "apap", n: 446, title: "Accept the agreement URI on the trigger, convert, terms and legal-context routes", url: "https://github.com/accordproject/apap/pull/446" },
+      { repo: "template-playground", n: 1261, title: "Keep Back and Next together when the footer wraps", url: "https://github.com/accordproject/template-playground/pull/1261" },
+    ],
   },
   {
     org: "Sugar Labs",
     repo: "musicblocks",
     url: "https://github.com/sugarlabs/musicblocks/pulls?q=author%3AJay25-Git",
+    merged: [],
   },
 ];
+
+export const mergedCount = openSource.reduce((n, o) => n + o.merged.length, 0);
 
 export type StickyColor = "yellow" | "pink" | "blue" | "green" | "orange" | "white";
 
@@ -221,7 +241,7 @@ export const stats = [
   { value: "4", label: "roles in under 2 years" },
   { value: "25+", label: "PRs shipped at Vindago" },
   { value: "90+", label: "tests behind NoktoLeads" },
-  { value: "125+", label: "LeetCode problems" },
+  { value: "6", label: "open-source PRs merged" },
 ];
 
 export const about = {
@@ -249,6 +269,6 @@ export const edge = {
 
 export const status = [
   { k: "Building", v: "Dry Run + hackathons at Studlyf" },
-  { k: "Contributing", v: "Accord Project · Fellowship for Open Source" },
+  { k: "Contributing", v: "FOSSASIA · Accord Project · Fellowship for Open Source" },
   { k: "Aiming for", v: "AI/ML engineering roles · GSoC 2027" },
 ];

@@ -75,8 +75,8 @@ function StickyBody({ ref_ }: { ref_?: string }) {
         <>
           <h4>NEXT UP</h4>
           <p>☐ GSoC 2027</p>
-          <p>☑ PRs to Accord Project</p>
-          <p>☑ PRs to Sugar Labs</p>
+          <p>☑ merged at FOSSASIA</p>
+          <p>☑ merged at Accord Project</p>
         </>
       );
     default:
@@ -202,7 +202,7 @@ export function ItemBody({ item, onOpen, onTour, onPin }: {
         <div className="gh">
           <div className="row">◉ {o.org.toLowerCase().replace(/ /g, "")}/{o.repo}</div>
           <h3>{o.org}</h3>
-          <p>Contributor · pull requests by <b>@Jay25-Git</b></p>
+          <p>{o.merged.length ? <><b>{o.merged.length} PRs merged</b> by @Jay25-Git</> : <>Contributor · PRs by <b>@Jay25-Git</b></>}</p>
           <a className="pr" href={o.url} target="_blank" rel="noreferrer">⇄ View my PRs</a>
         </div>
       );
