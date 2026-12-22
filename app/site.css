@@ -233,3 +233,4 @@ body { background: var(--cream); color: var(--ink2); font: 17px/1.6 var(--sans);
 .float-desk:hover { transform: translateY(-3px) rotate(0); }
 .fd-pin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 2px, transparent 3px), var(--sun); box-shadow: 1px 2px 3px rgba(0,0,0,.35); }
 @media (max-width: 820px) { .float-desk { right: 14px; bottom: 14px; padding: 12px 16px 12px 13px; font-size: 14px; } }
+.board-shell.full { margin: 0 !important; }

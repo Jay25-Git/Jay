@@ -465,6 +465,11 @@ export default function Board({ embedded = false }: { embedded?: boolean }) {
       <nav className="hud top-left" aria-label="Board sections">
         <button className="brand" onClick={() => flyTo(overview())} title="Zoom out to the whole board">{embedded ? "My desk" : "Jai Vishnu"}</button>
         <div className="tabs">
+          {embedded && full && (
+            <button className="tab back-tab" style={{ ["--c" as string]: "var(--burgundy)", ["--r" as string]: "-2deg" }} onClick={() => { setTour(null); setFull(false); }}>
+              ← Back to portfolio
+            </button>
+          )}
           {ZONES.map((z, i) => (
             <button
               key={z.id}

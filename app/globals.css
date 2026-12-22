@@ -365,3 +365,6 @@ button { font: inherit; color: inherit; }
   position: absolute; z-index: 26; left: 50%; top: 50%; transform: translate(-50%, -50%);
   background: rgba(20,16,18,.88); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; pointer-events: none;
 }
+
+/* back to the portfolio from the full-screen desk: a burgundy paper tab */
+.tab.back-tab { color: #fff; margin-right: 8px; }
