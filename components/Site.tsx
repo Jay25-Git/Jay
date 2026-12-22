@@ -8,11 +8,11 @@ import {
 } from "@/data/content";
 
 const NAV = [
+  ["desk", "Desk"],
   ["work", "Work"],
   ["projects", "Projects"],
   ["skills", "Skills"],
   ["open-source", "Open source"],
-  ["desk", "Desk"],
   ["contact", "Contact"],
 ] as const;
 
@@ -29,6 +29,28 @@ const PROJECT_TAG: Record<string, string> = {
   paytrail: "Full-stack · PWA",
   noktoprep: "AI planner · building",
 };
+
+const openDesk = () => window.dispatchEvent(new Event("open-desk"));
+
+function FloatingDesk() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      const desk = document.getElementById("desk")?.getBoundingClientRect();
+      const deskInView = desk ? desk.top < window.innerHeight * 0.6 && desk.bottom > window.innerHeight * 0.4 : false;
+      setShow(window.scrollY > window.innerHeight * 0.7 && !deskInView);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <button className={`float-desk ${show ? "show" : ""}`} onClick={openDesk} aria-label="Open my desk, an interactive board">
+      <span className="fd-pin" />
+      <span>Open my desk</span>
+    </button>
+  );
+}
 
 function useReveal() {
   useEffect(() => {
@@ -55,7 +77,7 @@ function Nav() {
     <header className={`topbar ${solid ? "solid" : ""} ${open ? "open" : ""}`}>
       <a href="#top" className="wordmark" onClick={() => setOpen(false)}>Jai Vishnu</a>
       <nav className="navlinks" aria-label="Sections">
-        {NAV.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{label}</a>)}
+        {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className={id === "desk" ? "nav-desk" : undefined} onClick={() => setOpen(false)}>{label}</a>)}
       </nav>
       <a className="nav-cta" href={`mailto:${profile.email}`}>Say hi →</a>
       <button className="menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><span /><span /></button>
@@ -73,7 +95,8 @@ function Hero() {
           <h1 className="giant">Jai<br />Vishnu</h1>
           <p className="lede">I build LLM agents, vision pipelines and the full-stack products around them. Co-founder of <b>Nokto</b>, full-stack intern at <b>Studlyf</b>, CS at <b>BITS Pilani</b>.</p>
           <div className="acts">
-            <a className="b b-light" href="#work">See my work ↓</a>
+            <button className="b b-light" onClick={openDesk}>📌 Explore my desk</button>
+            <a className="b b-ghost" href="#work">See my work ↓</a>
             <a className="b b-ghost" href={profile.resume} target="_blank" rel="noreferrer">Resume ↗</a>
             <a className="b b-ghost" href={profile.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
           </div>
@@ -250,9 +273,12 @@ function Desk() {
   return (
     <section className="sec dark-cork" id="desk">
       <div className="wrap">
-        <p className="over light">Play with it</p>
+        <p className="over light">Interactive · try it</p>
         <h2 className="title" data-reveal>My desk.</h2>
-        <p className="intro light" data-reveal>Everything on this page, pinned to a cork board. Drag notes, open the polaroids, take the tour, or switch the lights off.</p>
+        <p className="intro light" data-reveal>My whole portfolio, pinned to a board you can play with. Drag notes around, open the polaroids, take the tour, or switch the lights off.</p>
+        <div className="acts desk-acts">
+          <button className="b b-light" onClick={openDesk}>⤢ Open full screen</button>
+        </div>
         <Board embedded />
       </div>
     </section>
@@ -322,16 +348,17 @@ export default function Site() {
       <Nav />
       <main>
         <Hero />
+        <Desk />
         <Work onOpen={setOpen} />
         <Stats />
         <About />
         <Projects onOpen={setOpen} />
         <Skills />
         <OpenSource />
-        <Desk />
         <Academics />
         <Contact />
       </main>
+      <FloatingDesk />
       {open && <Folder openKey={open} onClose={() => setOpen(null)} />}
     </>
   );

@@ -159,6 +159,14 @@ export default function Board({ embedded = false }: { embedded?: boolean }) {
     return () => { document.body.style.overflow = ""; };
   }, [full, embedded]);
 
+  // the page's "Open my desk" buttons send this event
+  useEffect(() => {
+    if (!embedded) return;
+    const open = () => { pendingFocus.current = true; interacted.current = true; setFull(true); setHint(true); };
+    window.addEventListener("open-desk", open);
+    return () => window.removeEventListener("open-desk", open);
+  }, [embedded]);
+
   // opened full screen from the phone cover: zoom to the intro card once the new size is known
   useEffect(() => {
     if (!full || !pendingFocus.current || size.w === 0) return;
